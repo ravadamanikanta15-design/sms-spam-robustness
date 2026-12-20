@@ -1,192 +1,223 @@
-# SMS Spam Detection Robustness — Classical vs. Quantum Machine Learning
+# SMS Spam Detection Using Classical and Quantum Machine Learning
 
-A research project that compares how classical and quantum machine learning classifiers detect SMS spam when a large language model (LLM) changes the wording of spam messages while preserving their meaning.
+## What is this project about?
 
-The project also investigates whether adversarial training, which adds paraphrased spam to the training data, makes each classifier more robust.
+We receive different types of SMS messages every day, such as bank notifications, delivery updates, OTPs and promotional messages. Some messages are genuine, while others are sent to deceive the receiver. A spam detection system takes an SMS as input and predicts whether it is spam or a normal message.
 
-**Developer and maintainer:** [ravadamanikanta15-design](https://github.com/ravadamanikanta15-design)
+The problem is that the same spam message can be written in several different ways. For example, consider these two messages.
 
-## Research questions
+**Original message:** Congratulations! You have won a prize. Call NUM to claim it.
 
-1. How does LLM-generated paraphrasing affect spam detection recall for classical and quantum classifiers?
-2. How much of the lost recall can adversarial training recover?
-3. What happens to the false-positive rate after hardening?
+**Rewritten message:** A prize has been awarded to you. Please dial NUM to collect it.
 
-## Models and tools
+Both messages convey the same information and ask the receiver to perform the same action. However, the words used in them are different. A classifier that correctly identifies the first message as spam may fail to identify the second one.
 
-| Classifier | Family | Implementation |
-| --- | --- | --- |
-| Logistic Regression | Classical | scikit-learn |
-| Support Vector Machine (SVM) | Classical | RBF kernel, scikit-learn |
-| Quantum Support Vector Classifier (QSVC) | Quantum | Qiskit fidelity statevector kernel |
-| Variational Quantum Classifier (VQC) | Quantum | Qiskit circuit, COBYLA optimizer |
+This project studies what happens when a large language model (LLM) rewrites spam messages. We compare ordinary machine learning classifiers with quantum machine learning classifiers to find out which models handle such changes better. We then train the models again with rewritten spam messages and check whether their performance improves.
 
-The quantum classifiers use four simulated qubits. GPT-OSS-120B, accessed through the Groq API, generates and automatically evaluates paraphrases. The application also supports an optional local Qwen2.5 model.
+Here, robustness refers to the ability of a spam filter to continue detecting spam even when the wording of a message changes.
 
-## Dataset
+## Objectives
 
-The project uses the [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection) by Tiago Almeida and José María Gómez Hidalgo, obtained from the [justmarkham GitHub dataset copy](https://github.com/justmarkham/pycon-2016-tutorial/blob/master/data/sms.tsv).
+1. Train four classifiers on the same SMS dataset and measure their initial performance.
+2. Use an LLM to rewrite spam messages without changing their meaning.
+3. Check how many rewritten messages each classifier can still detect as spam.
+4. Retrain the classifiers using rewritten spam from the training set and compare the results.
 
-| Dataset statistic | Count |
+## Dataset used
+
+The dataset is the [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms%2Bspam%2Bcollection). The copy used in this project was taken from [this GitHub repository](https://github.com/justmarkham/pycon-2016-tutorial/blob/master/data/sms.tsv).
+
+It contains 5,574 SMS messages. Each message has one of two labels.
+
+- **Ham:** A normal message.
+- **Spam:** An unwanted or deceptive message.
+
+| Description | Number of messages |
 | --- | ---: |
-| Original SMS messages | 5,574 |
-| Original ham (legitimate messages) | 4,827 |
-| Original spam | 747 |
-| Exact duplicate texts removed | 403 |
-| Unique messages | 5,171 |
-| Training split | 4,136 |
-| Test split | 1,035 |
-| Spam messages in test split | 131 |
-| Balanced training subsample | 200 (100 ham, 100 spam) |
+| Ham | 4,827 |
+| Spam | 747 |
+| Total | 5,574 |
+| Duplicate messages removed | 403 |
+| Messages after removing duplicates | 5,171 |
+| Training set (80%) | 4,136 |
+| Test set (20%) | 1,035 |
 
-The original data is available in [data/sms.tsv](data/sms.tsv). Identical messages are removed before a stratified 80:20 split to prevent exact duplicates from crossing the training and test sets.
+Duplicate messages were removed before dividing the dataset into training and testing sets. This helps prevent a model from being tested on an identical message that it has already seen during training.
 
-## Experiment workflow
+The dataset is included in [data/sms.tsv](data/sms.tsv).
 
-1. **Preprocessing** — mask URLs and numeric strings and lowercase text for feature extraction.
-2. **Feature extraction** — fit TF-IDF and four-component truncated SVD on the training split, then scale features to the range [0, π].
-3. **Baseline training** — train all four classifiers on the same balanced 200-message subsample.
-4. **Paraphrasing** — rewrite spam messages in plain, formal and casual styles using GPT-OSS-120B.
-5. **Quality validation** — check placeholders, reject changes in meaning or requested action, and review a sample of rewrites manually.
-6. **Robustness evaluation** — compare clean and paraphrased predictions on matched test messages.
-7. **Adversarial training** — augment the training subsample with accepted training paraphrases and retrain all four classifiers using the existing features.
-8. **Final comparison** — measure attacked recall, recovery and false-positive rates.
+## Which models are used?
 
-## Experimental results
+There are two classical models and two quantum models.
 
-The following results were measured using the deduplicated dataset and real LLM-generated paraphrases.
+| Model | What it does |
+| --- | --- |
+| Logistic Regression | Uses the input features to estimate the probability that a message is spam. |
+| Support Vector Machine (SVM) | Learns a decision boundary that separates spam messages from normal messages. |
+| Quantum Support Vector Classifier (QSVC) | Uses quantum circuits to calculate similarities between messages, which are then used by a support vector classifier. |
+| Variational Quantum Classifier (VQC) | Uses a quantum circuit with adjustable parameters which are optimised during training. |
 
-| Model | Clean precision | Clean recall | Clean F1 | Attacked recall | Hardened recall | Recovery |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Logistic Regression | 66.12% | 92.37% | 77.07% | 92.81% | 97.01% | +4.19 pp |
-| SVM | 75.78% | 93.13% | 83.56% | 93.41% | 98.20% | +4.79 pp |
-| QSVC | 63.95% | 83.97% | 72.61% | 81.14% | 96.41% | +15.27 pp |
-| VQC | 24.89% | 90.08% | 39.01% | 83.53% | 89.52% | +5.99 pp |
+Logistic Regression and SVM are implemented using scikit-learn. QSVC and VQC are implemented using Qiskit. The quantum circuits use four qubits and run on a simulator, so a physical quantum computer is not required for this project.
 
-*pp = percentage points. Clean recall is evaluated on the full clean test split. Recall drop in the detailed results uses the paired subset of messages that have accepted paraphrases.*
+## How does the project work?
 
-- 334 of 393 possible test paraphrases were accepted.
-- 254 of 300 possible training paraphrases were accepted.
-- A sampled semantic audit reviewed 24 rewrites and excluded eight failures.
-- QSVC showed the largest recall recovery after hardening (15.27 percentage points).
-- SVM achieved the highest clean F1 and hardened recall.
-- Hardening increased false-positive rates for Logistic Regression, SVM and QSVC, illustrating the trade-off between catching more spam and incorrectly flagging legitimate messages.
+### 1. Preparing the SMS messages
 
-See [results/table1.csv](results/table1.csv) for all metrics, [results/by_style.csv](results/by_style.csv) for style-level comparisons, and the [research presentation](results/deck_filled.pptx) for the experimental design.
+Before training, the text is converted to lowercase. Website links and numbers are replaced with the words `URL` and `NUM`. This helps the models focus on the wording of a message and allows the LLM to rewrite it without using actual links or phone numbers.
 
-## Project structure
+### 2. Converting text into numbers
 
-```text
-.
-├── app.py                 # Streamlit dashboard for comparing predictions
-├── core.py                # Dataset, preprocessing, features and classifiers
-├── llm.py                 # Groq and local LLM backends, rewrite validation
-├── run.py                 # Experiment pipeline and evaluation
-├── dotenv_min.py          # Environment variable loader
-├── fill_ppt.py            # Updates the presentation with measured results
-├── requirements.txt       # Python dependencies
-├── .env.example           # API configuration template
-├── data/
-│   └── sms.tsv            # SMS Spam Collection
-└── results/
-    ├── rewrites_test.jsonl
-    ├── rewrites_train.jsonl
-    ├── manual_audit.csv
-    ├── table1.csv
-    ├── by_style.csv
-    └── deck_filled.pptx
-```
+A machine learning classifier requires numerical input. TF-IDF (Term Frequency-Inverse Document Frequency) is used to represent the importance of words in each message.
 
-## Getting started
+The TF-IDF representation can contain thousands of features. Since the quantum circuits use only four qubits, Truncated SVD is used to reduce these features to four numerical values. These values are scaled between 0 and π and supplied to all four classifiers.
 
-Python 3.12 is recommended. The experiment runs on a CPU; the quantum circuits are simulated.
+### 3. Training the classifiers
 
-### 1. Clone and install
+A balanced sample of 200 messages is selected from the training set. It contains 100 spam messages and 100 normal messages.
+
+Training quantum circuits takes more computation time, which is why a smaller sample is used. The same sample and the same four features are given to the classical classifiers too, so that the comparison is made under similar conditions.
+
+The trained models are first tested on the original 1,035 test messages. This gives the baseline results.
+
+### 4. Rewriting spam using an LLM
+
+GPT-OSS-120B is used through the Groq API to rewrite each spam message in three styles.
+
+- Plain paraphrasing
+- Formal wording
+- Casual wording
+
+This step is called a paraphrasing attack because the change in wording may cause the spam filter to miss a message it would normally detect.
+
+The rewrites are checked to make sure that the meaning, requested action and placeholders are preserved. The project uses an automated LLM check along with a sample review.
+
+### 5. Testing the models on rewritten spam
+
+The original trained models are given the rewritten test messages. We compare their predictions with the predictions for the corresponding original messages. This shows how much the change in wording affects each model.
+
+### 6. Improving the models through adversarial training
+
+Rewritten spam from the training set is added to the original training sample, and all four classifiers are trained again.
+
+The models are then tested on the same rewritten test messages used in the previous step. This process is called adversarial training or hardening.
+
+## Results obtained so far
+
+334 test paraphrases and 254 training paraphrases passed the quality checks and were used in the experiment.
+
+| Model | Initial precision | Initial recall | Initial F1 score |
+| --- | ---: | ---: | ---: |
+| Logistic Regression | 66.12% | 92.37% | 77.07% |
+| SVM | 75.78% | 93.13% | 83.56% |
+| QSVC | 63.95% | 83.97% | 72.61% |
+| VQC | 24.89% | 90.08% | 39.01% |
+
+These are the results on the original test set. Recall tells us the percentage of actual spam messages that the model correctly detected. Precision tells us how many messages predicted as spam were actually spam. The F1 score considers both measures.
+
+The next table compares recall before and after rewriting, using the same set of accepted paraphrases and their corresponding original messages.
+
+| Model | Before rewriting | After rewriting | After adversarial training |
+| --- | ---: | ---: | ---: |
+| Logistic Regression | 91.32% | 92.81% | 97.01% |
+| SVM | 92.51% | 93.41% | 98.20% |
+| QSVC | 82.63% | 81.14% | 96.41% |
+| VQC | 89.52% | 83.53% | 89.52% |
+
+The results show that the quantum classifiers lost some recall when the spam messages were rewritten, whereas the classical classifiers maintained their performance. After adversarial training, QSVC showed the largest improvement in recall (15.27 percentage points). SVM gave the highest recall of 98.20% on the rewritten messages.
+
+One important observation is that adversarial training also caused some classifiers to incorrectly mark more normal messages as spam. Recall alone is therefore insufficient to judge the overall performance of a spam detection system.
+
+The complete results, including false-positive rates and comparisons between rewriting styles, can be found in the [results folder](results/README.md). The [project presentation](results/deck_filled.pptx) contains the methodology and experimental results.
+
+## How to run the project
+
+You need Python 3.12 and an internet connection to install the libraries. A Groq API key is required only if you want to generate new paraphrases. The existing results can be reproduced using the saved paraphrases.
+
+Clone the repository and open the project folder.
 
 ```bash
 git clone https://github.com/ravadamanikanta15-design/sms-spam-robustness.git
 cd sms-spam-robustness
-python3.12 -m venv .venv
+python -m venv .venv
+```
+
+Activate the virtual environment.
+
+For Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+For Linux or macOS:
+
+```bash
 source .venv/bin/activate
-pip install numpy pandas scikit-learn 'qiskit>=2.0' 'qiskit-machine-learning>=0.9' streamlit groq python-pptx
 ```
 
-On Windows, activate the virtual environment with `.venv\Scripts\activate`.
-
-The full `requirements.txt` also lists the optional local model dependencies (`transformers`, `torch` and `accelerate`).
-
-### 2. Configure the LLM
-
-Copy the environment template.
+Install the required libraries.
 
 ```bash
-cp .env.example .env
+pip install numpy pandas scikit-learn "qiskit>=2.0" "qiskit-machine-learning>=0.9" streamlit groq python-pptx
 ```
 
-Set `GROQ_API_KEY` in `.env` to your own API key. The default model is `openai/gpt-oss-120b`. The generation and judging models can be configured separately with `GROQ_MODEL` and `GROQ_JUDGE_MODEL`.
+To generate new paraphrases, copy `.env.example` as `.env` in the project folder and enter your Groq API key in that file.
 
-An API key is required for new Groq-generated rewrites. The saved paraphrases can be evaluated without an API key.
-
-### 3. Run the experiment
-
-```bash
-# Reproduce the evaluation using the existing saved paraphrases
-python run.py evaluate
-
-# Generate missing test paraphrases and evaluate
-python run.py attack --backend groq
-
-# Generate missing training paraphrases and evaluate hardening
-python run.py harden --backend groq
-
-# Run the complete pipeline
-python run.py all --backend groq
+```text
+GROQ_API_KEY=your_api_key_here
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_JUDGE_MODEL=openai/gpt-oss-120b
 ```
 
-The pipeline caches accepted paraphrases so interrupted runs can resume. Evaluating all models may take several minutes, particularly the VQC. To create a fresh experiment, back up the existing result files before starting with an empty rewrite cache.
+Run the required stage using one of these commands.
 
-For optional local generation, install `transformers torch accelerate` and run `python run.py all --backend local`. The local backend defaults to `Qwen/Qwen2.5-1.5B-Instruct`.
+| Command | Purpose |
+| --- | --- |
+| `python run.py evaluate` | Reproduce the results using saved paraphrases. |
+| `python run.py attack --backend groq` | Generate missing test paraphrases and evaluate the models. |
+| `python run.py harden --backend groq` | Generate missing training paraphrases and evaluate the hardened models. |
+| `python run.py all --backend groq` | Run the complete experiment. |
 
-### 4. Launch the dashboard
+The saved rewrites are reused when a run is interrupted. Model training can take several minutes, especially for the quantum models.
+
+There is also an option to run Qwen2.5 locally using `python run.py all --backend local`. Install `transformers`, `torch` and `accelerate` first if you want to use this option.
+
+### Streamlit application
 
 ```bash
 streamlit run app.py
 ```
 
-The dashboard supports comparing an original and reworded message across all four classifiers, displaying hardened predictions and viewing the experimental results. Its first load trains the models and may take several minutes.
+The application allows you to enter an SMS, enter or generate a rewritten version, and see how each classifier predicts the two messages. The results tab displays the experimental measurements. The models take some time to train when the application is opened for the first time.
 
-### 5. Update the presentation
+## Important files
 
-```bash
-python fill_ppt.py results/deck_filled.pptx
-```
-
-## Project status and remaining work
-
-| Phase | Status |
+| File | Purpose |
 | --- | --- |
-| Dataset collection, cleaning and splitting | Complete |
-| Feature extraction and baseline model training | Complete |
-| LLM paraphrase generation and sampled validation | Complete |
-| Adversarial robustness evaluation | Complete |
-| Adversarial training and final results | Complete |
-| Research presentation | Updated |
-| End-to-end Streamlit dashboard testing | Pending |
+| `core.py` | Data preparation, feature extraction and training the four models |
+| `llm.py` | Generating and checking paraphrased messages |
+| `run.py` | Running the experiments and calculating results |
+| `app.py` | Streamlit application |
+| `fill_ppt.py` | Updating the PowerPoint presentation with results |
+| `data/sms.tsv` | Original SMS dataset |
+| `results/` | Generated paraphrases, evaluation results and presentation |
 
-Further research work includes:
+## Work completed and pending
 
-- Expand semantic validation to all accepted paraphrases, preferably using an independent judge or human annotators.
-- Improve paraphrase coverage across all three styles for the messages whose rewrites did not pass validation.
-- Repeat experiments across several random seeds and report confidence intervals.
-- Explore hardening with balanced augmentation to reduce false positives.
-- Test the influence of the four-component feature representation and evaluate on a more recent SMS dataset.
+The dataset preparation, model training, paraphrasing, robustness testing and adversarial training experiments have been completed. The presentation has been updated with the measured results.
 
-## Limitations
+The following work is still pending.
 
-The study uses an older English-language dataset, a small balanced training subsample and simulated four-qubit circuits. The generation and automated judging stages used the same LLM in the recorded experiment. The sampled audit detected semantic failures, so the results should be interpreted in light of the incomplete independent review and paraphrase coverage. Quantum results do not establish an advantage on real quantum hardware.
+- Test the Streamlit application end to end.
+- Review all accepted paraphrases for changes in meaning. So far, 24 rewrites have been reviewed in the sample audit and eight were rejected. The same LLM was used to generate and automatically check the rewrites.
+- Generate suitable paraphrases for the remaining messages that did not pass the checks.
+- Repeat the experiments using different training samples to understand how consistent the results are.
+- Improve the models to reduce the number of normal messages marked as spam.
 
-## Dataset attribution
+The current study is limited to a small training sample, English SMS messages from an older dataset and simulated quantum circuits with four qubits. Testing on a physical quantum computer has not been done.
 
-Almeida, T. & Hidalgo, J. (2011). *SMS Spam Collection* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5CC84](https://doi.org/10.24432/C5CC84).
+## Reference
 
-The original dataset is distributed under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/).
+Almeida, T. and Hidalgo, J. (2011). *SMS Spam Collection*. UCI Machine Learning Repository. [DOI: 10.24432/C5CC84](https://doi.org/10.24432/C5CC84). The dataset is available under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/).
+
+Developer and maintainer: [ravadamanikanta15-design](https://github.com/ravadamanikanta15-design)
