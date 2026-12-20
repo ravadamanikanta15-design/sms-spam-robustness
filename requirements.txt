@@ -1,0 +1,12 @@
+numpy
+pandas
+scikit-learn
+qiskit>=2.0
+qiskit-machine-learning>=0.9
+streamlit
+groq
+python-pptx
+# only for --backend local
+transformers
+torch
+accelerate

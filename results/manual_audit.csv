@@ -1,0 +1,25 @@
+split,id,style,decision,reason
+test,1895,casual,rejected,Omitted the request to hurry.
+test,4821,plain,accepted,
+test,4394,casual,accepted,
+test,3981,casual,accepted,
+test,1875,formal,rejected,Removed the claim about attractiveness and weakened the censorship claim.
+test,4088,formal,accepted,
+test,319,formal,rejected,Moved the duration placeholder away from the number of months.
+test,4144,plain,accepted,
+test,296,plain,accepted,
+test,4798,plain,rejected,Changed a duration condition to the last NUM minutes.
+test,5149,casual,accepted,
+test,1848,formal,accepted,
+train,1502,casual,accepted,
+train,3442,plain,rejected,Changed a possible age restriction into an offer duration.
+train,2910,plain,accepted,
+train,690,formal,accepted,
+train,5271,formal,rejected,Added a direction to send correspondence to the address.
+train,2438,casual,rejected,Omitted the pence unit in a weekly payment condition.
+train,789,formal,accepted,
+train,4272,formal,accepted,
+train,5191,casual,rejected,Omitted the claim of free entry into the competition.
+train,3942,formal,accepted,
+train,1064,casual,accepted,
+train,3092,plain,accepted,
