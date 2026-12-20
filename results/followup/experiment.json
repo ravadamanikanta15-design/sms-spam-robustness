@@ -1,0 +1,15 @@
+{
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "test_messages": 1035,
+  "test_paraphrases": 326,
+  "training_paraphrases": 255,
+  "qubits": 4,
+  "vqc_iterations": 150,
+  "measurement_shots": 1024,
+  "sampling": "seed 42 original sample; additional seeds bootstrap within each class",
+  "augmentation": "balanced variant adds one previously unused training ham per accepted training rewrite"
+}

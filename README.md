@@ -101,7 +101,7 @@ Rewritten spam from the training set is added to the original training sample, a
 
 The models are then tested on the same rewritten test messages used in the previous step. This process is called adversarial training or hardening.
 
-## Results obtained so far
+## Results from the first experiment
 
 334 test paraphrases and 254 training paraphrases passed the quality checks and were used in the experiment.
 
@@ -128,6 +128,46 @@ The results show that the quantum classifiers lost some recall when the spam mes
 One important observation is that adversarial training also caused some classifiers to incorrectly mark more normal messages as spam. Recall alone is therefore insufficient to judge the overall performance of a spam detection system.
 
 The complete results, including false-positive rates and comparisons between rewriting styles, can be found in the [results folder](results/README.md). The [project presentation](results/deck_filled.pptx) contains the methodology and experimental results.
+
+## Follow-up experiment
+
+The first experiment showed that adding only rewritten spam could cause the models to mark more normal messages as spam. We carried out a second experiment to study this problem in more detail.
+
+### Checking the rewritten messages again
+
+An independent model called [DeBERTa-v3-small](https://huggingface.co/cross-encoder/nli-deberta-v3-small) was used locally to check the meaning of each accepted rewrite. It compares two pieces of text and estimates whether one implies the other. Each rewrite was compared with its original message in both directions.
+
+We also made two attempts to generate paraphrases for the remaining styles. A further review of 60 new candidates excluded 24 that changed important details or did not match the requested style.
+
+| Set | Requested paraphrases | Accepted after the additional checks | Messages covered |
+| --- | ---: | ---: | ---: |
+| Test | 393 | 326 | 119 of 131 |
+| Training | 300 | 255 | 92 of 100 |
+
+Some paraphrases could not be accepted because the wording or meaning did not meet the checks. The independent model also missed some of the errors identified in the earlier sample review, so an automated check alone cannot confirm that every paraphrase is correct.
+
+### Balanced adversarial training
+
+We compared three training methods using the same test messages.
+
+1. Train on the original balanced sample.
+2. Add accepted rewritten spam to the sample.
+3. Add the same number of new normal messages as rewritten spam, keeping both classes balanced.
+
+We repeated the comparison with seeds 42, 43 and 44. Seed 42 uses the original training sample. The other two seeds select new samples with replacement from the original balanced sample. All four classifiers were trained using each method, giving 36 model runs in total.
+
+The following table shows the average results across the three seeds.
+
+| Model | Recall with original training | Recall with spam-only hardening | Recall with balanced hardening | False positives with spam-only hardening | False positives with balanced hardening |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Logistic Regression | 92.43% | 96.11% | 93.46% | 16.30% | 5.79% |
+| SVM | 92.84% | 96.93% | 94.27% | 12.35% | 4.31% |
+| QSVC | 83.54% | 96.52% | 92.64% | 25.88% | 8.52% |
+| VQC | 79.24% | 94.07% | 82.62% | 51.36% | 35.10% |
+
+All recall values in the table refer to LLM-rewritten spam from the accepted test set. Balanced training reduced false positives for every model compared with adding only spam. SVM gave the highest average recall among the balanced models and the lowest average false-positive rate.
+
+The full results, including the variation across seeds, are available in [results/followup](results/followup/README.md).
 
 ## How to run the project
 
@@ -188,7 +228,18 @@ There is also an option to run Qwen2.5 locally using `python run.py all --backen
 streamlit run app.py
 ```
 
-The application allows you to enter an SMS, enter or generate a rewritten version, and see how each classifier predicts the two messages. The results tab displays the experimental measurements. The models take some time to train when the application is opened for the first time.
+The application allows you to enter an SMS, enter or generate a rewritten version, and see how each classifier predicts the two messages. The results tab displays the measurements from both experiments. Training begins when you first check a message. The updated application uses batched statevector simulation for the quantum VQC, which was checked against the original Qiskit implementation with the same circuits, optimiser and shot count.
+
+### Run the follow-up experiment
+
+```bash
+pip install -r requirements-followup.txt
+python review.py --attempts 2
+python followup.py
+python check_project.py
+```
+
+The independent review downloads its language model once and runs on the CPU. The follow-up experiment saves its results in a separate folder, so the first experiment remains available for comparison. Use `python check_project.py --groq` if you also want to test live rewriting using your API key.
 
 ## Important files
 
@@ -199,22 +250,18 @@ The application allows you to enter an SMS, enter or generate a rewritten versio
 | `run.py` | Running the experiments and calculating results |
 | `app.py` | Streamlit application |
 | `fill_ppt.py` | Updating the PowerPoint presentation with results |
+| `review.py` | Independent review and targeted paraphrase generation |
+| `followup.py` | Repeated experiments and balanced adversarial training |
+| `quantum.py` | Batched simulation of the VQC circuit |
+| `check_project.py` | Quantum simulation and Streamlit application checks |
 | `data/sms.tsv` | Original SMS dataset |
 | `results/` | Generated paraphrases, evaluation results and presentation |
 
-## Work completed and pending
+## Current status
 
-The dataset preparation, model training, paraphrasing, robustness testing and adversarial training experiments have been completed. The presentation has been updated with the measured results.
+The original experiment, independent automated review, two targeted retry rounds and the repeated experiments with balanced training are complete. The Streamlit application has also been tested.
 
-The following work is still pending.
-
-- Test the Streamlit application end to end.
-- Review all accepted paraphrases for changes in meaning. So far, 24 rewrites have been reviewed in the sample audit and eight were rejected. The same LLM was used to generate and automatically check the rewrites.
-- Generate suitable paraphrases for the remaining messages that did not pass the checks.
-- Repeat the experiments using different training samples to understand how consistent the results are.
-- Improve the models to reduce the number of normal messages marked as spam.
-
-The current study is limited to a small training sample, English SMS messages from an older dataset and simulated quantum circuits with four qubits. Testing on a physical quantum computer has not been done.
+There are still research limitations to consider. A complete human review of the remaining accepted paraphrases would improve the reliability of the dataset, and some styles remain unavailable after the quality checks. The current study uses a small training sample, English SMS messages from an older dataset and simulated quantum circuits with four qubits. Testing with a larger and more recent dataset, different train-test splits and a physical quantum computer would be useful for future work.
 
 ## Reference
 

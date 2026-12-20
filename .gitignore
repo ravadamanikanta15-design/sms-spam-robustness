@@ -15,3 +15,7 @@ __pycache__/
 .idea/
 .vscode/
 .DS_Store
+
+# Downloaded model files and locally trained model bundles
+.model_cache/
+*.joblib

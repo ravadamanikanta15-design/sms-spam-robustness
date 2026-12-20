@@ -1,0 +1,13 @@
+# Core environment for the experiment (without the optional local generator)
+numpy
+pandas
+scikit-learn
+qiskit>=2.0
+qiskit-machine-learning>=0.9
+streamlit
+groq
+python-pptx
+# Local independent language inference model
+onnxruntime
+huggingface-hub
+tokenizers==0.22.2

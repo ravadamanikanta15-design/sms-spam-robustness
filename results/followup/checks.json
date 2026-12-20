@@ -1,0 +1,18 @@
+{
+  "simulation": {
+    "sample_count": 20,
+    "optimizer_iterations": 20,
+    "max_probability_error": 0.0,
+    "max_weight_error": 0.0,
+    "prediction_agreement": 1.0,
+    "reference_seconds": 3.186546849000024,
+    "batched_seconds": 0.1367536719999407
+  },
+  "dashboard": {
+    "results_tab": "passed",
+    "original_and_rewrite_predictions": "passed",
+    "hardened_predictions": "passed",
+    "original_only_prediction": "passed",
+    "live_groq_rewrite_and_prediction": "passed"
+  }
+}

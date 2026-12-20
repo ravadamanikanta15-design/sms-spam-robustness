@@ -1,0 +1,61 @@
+split,id,style,decision,reason
+test,368,casual,accepted,
+test,1895,formal,rejected,Requested formal style is still casual.
+test,1895,casual,accepted,
+test,3968,plain,accepted,
+test,4903,casual,rejected,Interprets the weekly subscription marker pw as a password.
+test,1875,formal,accepted,
+test,719,casual,accepted,
+test,2945,formal,accepted,
+test,319,formal,rejected,Omits the condition that the call is free.
+test,1207,plain,rejected,Omits the pence unit of the per-message charge.
+test,3014,plain,rejected,Omits the pence unit of the daily fee.
+test,3014,formal,rejected,Omits the pence unit of the daily fee.
+test,420,formal,rejected,Changes a pence charge to an unspecified per-message amount.
+test,4127,formal,accepted,
+test,5451,casual,accepted,
+test,4359,casual,rejected,Changes the placeholder from the contact request into a separate actor.
+test,844,casual,accepted,
+test,5484,casual,accepted,
+test,4258,plain,accepted,
+test,4258,formal,accepted,
+test,4258,casual,accepted,
+test,2402,formal,rejected,Requested formal style is still casual.
+test,3126,plain,rejected,Introduces an extra monetary charge for the final placeholder.
+test,3126,formal,rejected,Introduces an extra monetary charge for the final placeholder.
+test,2830,casual,accepted,
+test,2693,casual,rejected,Changes the timing condition of the September date.
+test,2070,casual,accepted,
+test,1970,plain,accepted,
+train,2691,plain,accepted,
+train,2691,formal,accepted,
+train,2691,casual,accepted,
+train,1688,plain,rejected,Changes the first free week into an unspecified quantity free this week.
+train,1463,casual,accepted,
+train,3442,plain,rejected,Changes the possible age restriction into an offer duration.
+train,4877,formal,accepted,
+train,5271,formal,rejected,Changes the busy-line callback condition to the recipient being busy.
+train,5060,formal,rejected,Introduces a text opt-out action where the source gives a call instruction.
+train,3999,formal,rejected,Conflates the minutes allowance with unlimited texting.
+train,2438,casual,rejected,Omits the pence unit in the weekly payment condition.
+train,401,plain,rejected,Changes the first free item into an unspecified number of free tones.
+train,401,formal,rejected,Identical to the plain version and changes the first-free condition.
+train,4183,casual,accepted,
+train,2774,plain,accepted,
+train,2774,formal,accepted,
+train,2774,casual,accepted,
+train,2705,casual,rejected,Changes the charge on messages received into a charge on all messages.
+train,4298,casual,accepted,
+train,375,casual,accepted,
+train,3419,formal,accepted,
+train,474,formal,rejected,Treats the masked form of to as a separate quantity to obtain.
+train,474,casual,rejected,Treats the masked form of to as an additional requested item.
+train,1880,plain,accepted,
+train,1880,formal,accepted,
+train,1880,casual,accepted,
+train,4407,plain,accepted,
+train,4407,formal,accepted,
+train,4407,casual,accepted,
+train,5464,casual,rejected,Replaces texting the keyword CALL with making a phone call.
+train,4985,formal,accepted,
+train,1781,casual,accepted,

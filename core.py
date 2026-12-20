@@ -86,25 +86,30 @@ class Featurizer:
         return self.scale.transform(self.svd.transform(self.tfidf.transform(x)))
 
 
-def make_models():
-    algorithm_globals.random_seed = SEED
+def make_models(seed=SEED, batched=False):
+    algorithm_globals.random_seed = seed
     feature_map = zz_feature_map(N_QUBITS, reps=2)
+    if batched:
+        from quantum import BatchedVQC
+        vqc = BatchedVQC(qubits=N_QUBITS, iterations=VQC_ITERS, seed=seed)
+    else:
+        vqc = VQC(
+            feature_map=feature_map,
+            ansatz=real_amplitudes(N_QUBITS, reps=2),
+            optimizer=COBYLA(maxiter=VQC_ITERS),
+            sampler=StatevectorSampler(seed=seed),
+        )
     return {
         "Logistic Regression": LogisticRegression(max_iter=1000),
         "SVM": SVC(kernel="rbf"),
         "QSVC": QSVC(quantum_kernel=FidelityStatevectorKernel(feature_map=feature_map)),
-        "VQC": VQC(
-            feature_map=feature_map,
-            ansatz=real_amplitudes(N_QUBITS, reps=2),
-            optimizer=COBYLA(maxiter=VQC_ITERS),
-            sampler=StatevectorSampler(seed=SEED),
-        ),
+        "VQC": vqc,
     }
 
 
-def fit_models(featurizer, texts, y):
+def fit_models(featurizer, texts, y, seed=SEED, batched=False):
     x, y = featurizer(texts), np.asarray(y)
-    models = make_models()
+    models = make_models(seed=seed, batched=batched)
     for name, model in models.items():
         print(f"Training {name} on {len(y)} messages", flush=True)
         model.fit(x, y)

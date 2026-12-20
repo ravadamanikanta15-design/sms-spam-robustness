@@ -36,3 +36,5 @@ The CSV files store percentages as decimal values. For example, 0.90 represents 
 When reading the recall drop column, remember that the clean recall column is based on the full original test set. Recall drop is calculated using only the original messages corresponding to the accepted rewrites. Each accepted rewriting style is counted separately.
 
 The results can be reproduced from the main project folder with `python run.py evaluate`.
+
+The [follow-up experiment](followup/README.md) contains the independent review, additional paraphrase attempts, repeated model training and balanced hardening results.
