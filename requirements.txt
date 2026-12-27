@@ -3,9 +3,15 @@ pandas
 scikit-learn
 qiskit>=2.0
 qiskit-machine-learning>=0.9
-streamlit
+fastapi
+uvicorn
+httpx
+onnxruntime
+huggingface-hub
+tokenizers==0.22.2
 groq
 python-pptx
+ctranslate2>=4.7,<5
 # only for --backend local
 transformers
 torch

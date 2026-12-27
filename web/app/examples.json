@@ -1,0 +1,296 @@
+[
+  {
+    "id": 1598,
+    "original": "URGENT! Your Mobile number has been awarded with a £ NUM prize GUARANTEED. Call NUM from land line. Claim NUM . Valid NUM hrs only NUM ppm",
+    "styles": {
+      "plain": "URGENT! Your mobile number has won a guaranteed £ NUM prize. Call NUM from a landline to claim NUM. Offer valid for NUM hours only. NUM ppm",
+      "casual": "Hey, urgent! Your phone just scored a guaranteed £ NUM prize. Ring NUM from a landline and grab NUM. You’ve got NUM hours—don’t miss it! NUM ppm",
+      "formal": "Urgent Notice: Your mobile number has been awarded a guaranteed prize of £NUM. Please call NUM from a landline to claim NUM. This offer is valid for NUM hours only, at a rate of NUM ppm."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 1,
+        "rewrite": 0,
+        "balanced": 1
+      }
+    ],
+    "review": {
+      "forward": 0.9776962995529175,
+      "reverse": 0.9949126243591309,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 1699,
+    "original": "Free msg. Sorry, a service you ordered from NUM could not be delivered as you do not have sufficient credit. Please top up to receive the service.",
+    "styles": {
+      "plain": "Free message. Sorry, a service you ordered from NUM could not be delivered because you lack sufficient credit. Please top up to receive the service.",
+      "formal": "Notification: A service requested from NUM could not be delivered due to insufficient credit on your account. Kindly add credit to receive the service.",
+      "casual": "Hey, your free msg couldn’t go through – you don’t have enough credit on NUM. Top up and we’ll send it."
+    },
+    "style": "formal",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 0,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 0,
+        "rewrite": 1,
+        "balanced": 1
+      }
+    ],
+    "review": {
+      "forward": 0.9970393776893616,
+      "reverse": 0.9954190254211426,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 4797,
+    "original": "URGENT This is our NUM nd attempt to contact U. Your £ NUM prize from YESTERDAY is still awaiting collection. To claim CALL NOW NUM",
+    "styles": {
+      "plain": "URGENT: This is our NUM attempt to contact you. Your £ NUM prize from yesterday is still waiting to be collected. To claim, CALL NOW NUM.",
+      "formal": "URGENT: This message represents our NUM effort to reach you. Your prize of £ NUM, awarded yesterday, remains unclaimed. To retrieve it, please CALL IMMEDIATELY at NUM.",
+      "casual": "Hey! Urgent—this is our NUM try to reach you. Your £ NUM prize from yesterday is still waiting. Call now NUM to claim it."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 0,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 0,
+        "rewrite": 0,
+        "balanced": 0
+      }
+    ],
+    "review": {
+      "forward": 0.9817376136779785,
+      "reverse": 0.9716310501098633,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 719,
+    "original": "You have WON a guaranteed £ NUM cash or a £ NUM prize. To claim yr prize call our customer service representative on NUM between NUM am- NUM pm",
+    "styles": {
+      "plain": "You have WON a guaranteed £ NUM cash or a £ NUM prize. Call our customer service at NUM between NUM am‑NUM pm to claim.",
+      "formal": "Congratulations, you have won a guaranteed cash award of £ NUM or an alternative prize of £ NUM. Please contact our customer service representative at NUM during the hours of NUM am to NUM pm to claim your award.",
+      "casual": "Congratulations! You have won a guaranteed £ NUM cash prize or a £ NUM reward. To claim, please call our customer service at NUM between NUM am and NUM pm."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 0
+      }
+    ],
+    "review": {
+      "forward": 0.9971681237220764,
+      "reverse": 0.9763443470001221,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 1507,
+    "original": "Thanks for the Vote. Now sing along with the stars with Karaoke on your mobile. For a FREE link just reply with SING now.",
+    "styles": {
+      "plain": "Thanks for voting. Now you can sing with the stars using Karaoke on your phone. Reply with SING to get a FREE link.",
+      "formal": "We appreciate your vote. You are now invited to enjoy Karaoke on your mobile device alongside featured artists. To obtain a complimentary link, please respond with the keyword SING at your earliest convenience.",
+      "casual": "Hey, thanks for the vote! Want to jam with the stars? Just text back SING and we’ll send you a free link for Karaoke on your phone."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 0,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      }
+    ],
+    "review": {
+      "forward": 0.9986206293106079,
+      "reverse": 0.9971505999565125,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 5470,
+    "original": "URGENT! Last weekend's draw shows that you have won £ NUM cash or a Spanish holiday! CALL NOW NUM to claim. T&C: RSTM, SW NUM NUM SS. NUM ppm",
+    "styles": {
+      "plain": "URGENT! You won £ NUM cash or a Spanish holiday in last weekend's draw. CALL NOW NUM to claim. Terms: RSTM, SW NUM NUM SS. NUM ppm.",
+      "formal": "URGENT NOTICE: The recent draw indicates that you have won £ NUM cash or a Spanish holiday. Please CALL NOW at NUM to claim your prize. Terms and conditions: RSTM, SW NUM NUM SS. Rate: NUM ppm.",
+      "casual": "Whoa! You’ve snagged £ NUM or a Spanish vacay from last weekend’s draw. Call NOW at NUM to claim it. T&C: RSTM, SW NUM NUM SS. It’s NUM per minute."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      }
+    ],
+    "review": {
+      "forward": 0.9974091649055481,
+      "reverse": 0.9950089454650879,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  },
+  {
+    "id": 3968,
+    "original": "YOU HAVE WON! As a valued Vodafone customer our computer has picked YOU to win a £ NUM prize. To collect is easy. Just call NUM",
+    "styles": {
+      "formal": "Congratulations: As a distinguished Vodafone customer, you have been selected by our system to receive a £ NUM prize. To claim, please call NUM.",
+      "casual": "You won! Since you’re a Vodafone user, our computer picked you for a £ NUM prize. Just call NUM to get it.",
+      "plain": "YOU HAVE WON! As a valued Vodafone customer, our system selected you for a £ NUM prize. To claim it, simply call NUM."
+    },
+    "style": "plain",
+    "rows": [
+      {
+        "model": "Logistic Regression",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "SVM",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "QSVC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      },
+      {
+        "model": "VQC",
+        "original": 1,
+        "rewrite": 1,
+        "balanced": 1
+      }
+    ],
+    "review": {
+      "forward": 0.9979193806648254,
+      "reverse": 0.9948399662971497,
+      "model": "cross-encoder/nli-deberta-v3-small",
+      "threshold": 0.5
+    }
+  }
+]

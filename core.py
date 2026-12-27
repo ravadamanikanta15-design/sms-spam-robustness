@@ -102,7 +102,7 @@ def make_models(seed=SEED, batched=False):
     return {
         "Logistic Regression": LogisticRegression(max_iter=1000),
         "SVM": SVC(kernel="rbf"),
-        "QSVC": QSVC(quantum_kernel=FidelityStatevectorKernel(feature_map=feature_map)),
+        "QSVC": QSVC(quantum_kernel=FidelityStatevectorKernel(feature_map=feature_map, auto_clear_cache=not batched, cache_size=1024)),
         "VQC": vqc,
     }
 

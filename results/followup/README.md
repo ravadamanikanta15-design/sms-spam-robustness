@@ -60,3 +60,14 @@ SVM had the highest mean attacked recall and lowest false-positive rate among th
 | [checks.json](checks.json) | Quantum simulation and dashboard check results |
 
 Run the independent review with `python review.py --attempts 2` and repeat evaluation with `python followup.py` from the main project directory. The saved paraphrases can be evaluated without a Groq key.
+
+## Feature comparison
+
+We added a separate SVM control to check how feature compression affects the comparison. The same training sets, three seeds, SMS masking and RBF SVM settings were used. The control retains all 3,058 TF-IDF features. The original SVM reduces them to four values and scales those values. Both dimensionality and scaling change, so this is a comparison of the two complete feature pipelines.
+
+| Balanced SVM input | Rewrite recall | False-positive rate | Clean F1 |
+| --- | ---: | ---: | ---: |
+| Four scaled SVD features | 94.27% | 4.31% | 84.36% |
+| Full TF-IDF | 90.59% | 0.66% | 91.96% |
+
+The full TF-IDF model blocked fewer genuine messages and caught a smaller fraction of rewritten spam. Run `python reference.py` to reproduce the [nine control measurements](feature_control.csv).

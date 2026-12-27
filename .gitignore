@@ -19,3 +19,9 @@ __pycache__/
 # Downloaded model files and locally trained model bundles
 .model_cache/
 *.joblib
+
+# Next.js
+node_modules/
+.next/
+*.tsbuildinfo
+next-env.d.ts

@@ -4,12 +4,13 @@ import json
 import time
 
 import numpy as np
+import httpx
 from qiskit.circuit import QuantumCircuit
 from qiskit.primitives import StatevectorSampler
 from qiskit_machine_learning.algorithms import VQC
 from qiskit_machine_learning.optimizers import COBYLA
 from qiskit_machine_learning.utils import algorithm_globals
-from streamlit.testing.v1 import AppTest
+
 
 import core
 from quantum import BatchedVQC
@@ -55,47 +56,43 @@ def check_simulation():
             "batched_seconds": batched_seconds}
 
 
-def check_dashboard(use_groq):
-    app = AppTest.from_file(str(core.ROOT / "app.py"), default_timeout=240).run()
-    assert not app.exception
-    assert [t.label for t in app.tabs] == ["Check a message", "Results"]
-    assert len(app.dataframe) >= 2
-    app.text_area[0].set_value("Your delivery has been delayed. Please check your order status.")
-    app.text_area[1].set_value("Your parcel is running late. Please check the status of your order.")
-    app.button[1].click().run()
-    assert not app.exception
-    predictions = app.dataframe[0].value
-    assert set(predictions.Model) == {"Logistic Regression", "SVM", "QSVC", "VQC"}
-    assert {"Original", "Reworded", "Reworded (hardened)"}.issubset(predictions.columns)
-    for col in ("Original", "Reworded", "Reworded (hardened)"):
-        assert set(predictions[col]).issubset({"SPAM", "ham"})
-    app.text_area[1].set_value("")
-    app.button[1].click().run()
-    assert not app.exception
-    assert set(app.dataframe[0].value.columns) == {"Model", "Family", "Original"}
-    report = {"results_tab": "passed", "original_and_rewrite_predictions": "passed",
-              "hardened_predictions": "passed", "original_only_prediction": "passed"}
-    if use_groq:
-        app.button[0].click().run()
-        assert not app.exception and not app.error
-        assert app.text_area[1].value.strip()
-        assert app.text_area[1].value != app.text_area[0].value
-        app.button[1].click().run()
-        assert not app.exception
-        assert len(app.dataframe[0].value) == 4
-        report["live_groq_rewrite_and_prediction"] = "passed"
-    return report
+def check_api(base_url, generate):
+    """Exercise the running Next.js proxy and compare a replay with measured predictions."""
+    with httpx.Client(base_url=base_url, timeout=150) as client:
+        home = client.get("/")
+        home.raise_for_status()
+        assert "SignalLab" in home.text
+        status = client.get("/api/status").raise_for_status().json()
+        assert status["state"] == "ready", status["state"]
+        study = client.get("/api/study").raise_for_status().json()
+        assert len(study["runs"]) == 36 and len(study["control"]) == 9
+        assert len(study["summary"]) == 12
+        assert client.post("/api/compare", json={"original": "   "}).status_code == 422
+        samples = json.loads((core.ROOT / "web/app/examples.json").read_text())
+        for case in samples:
+            pair = {"original": case["original"], "rewrite": case["styles"][case["style"]]}
+            live = client.post("/api/compare", json=pair).raise_for_status().json()
+            assert live["rows"] == case["rows"], case["id"]
+            if live["review"]:
+                assert min(live["review"]["forward"], live["review"]["reverse"]) >= 0.5
+        single = client.post("/api/compare", json={"original": "The bus is running late."})
+        assert all(row["rewrite"] is None for row in single.raise_for_status().json()["rows"])
+        report = {"sample_pairs": len(samples), "original_only": "passed", "experiments": "passed"}
+        if generate:
+            sms = "Your delivery has been delayed. Please check your order status."
+            response = client.post("/api/rewrite", json={"original": sms, "style": "formal"})
+            generated = response.raise_for_status().json()
+            assert generated["versions"] and all(sms != v for v in generated["versions"].values())
+            report["live_generator"] = generated["model"]
+        return report
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--groq", action="store_true", help="also test the live Groq rewrite button")
+    parser.add_argument("--url", default="http://localhost:8501")
+    parser.add_argument("--generate", action="store_true", help="test the configured SMS generator")
     args = parser.parse_args()
-    report = {"simulation": check_simulation(), "dashboard": check_dashboard(args.groq)}
-    path = core.OUT_DIR / "followup" / "checks.json"
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps(report, indent=2))
+    print(json.dumps({"simulation": check_simulation(), "dashboard": check_api(args.url, args.generate)}, indent=2))
 
 
 if __name__ == "__main__":
